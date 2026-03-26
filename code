@@ -1,0 +1,124 @@
+## AppleScript code for Automator
+
+on run {input, parameters}
+	
+	-- Coerce input to a list of aliases, handling both alias and file path types
+	if input is {} or input is missing value then
+		display dialog "Please drop a text file onto this app." buttons {"OK"} default button "OK"
+		return
+	end if
+	
+	-- Get the file reference robustly
+	set theFile to missing value
+	try
+		set theFile to item 1 of input as alias
+	on error
+		try
+			set theFile to POSIX file (item 1 of input as string) as alias
+		on error errMsg
+			display dialog "Could not read the dropped file." & return & errMsg buttons {"OK"} default button "OK"
+			return
+		end try
+	end try
+	
+	-- Read file contents
+	set fileContents to ""
+	try
+		set fileContents to read theFile as «class utf8»
+	on error
+		try
+			set fileContents to read theFile
+		on error errMsg
+			display dialog "Could not read file contents." & return & errMsg buttons {"OK"} default button "OK"
+			return
+		end try
+	end try
+	
+	-- Split into lines, handle both LF and CR line endings
+	set trackNames to {}
+	set AppleScript's text item delimiters to linefeed
+	set allLines to text items of fileContents
+	set AppleScript's text item delimiters to ""
+	
+	repeat with aLine in allLines
+		-- Handle carriage returns in case of Windows/CR line endings
+		set cleanLine to aLine as string
+		if cleanLine contains return then
+			set AppleScript's text item delimiters to return
+			set cleanLine to item 1 of text items of cleanLine
+			set AppleScript's text item delimiters to ""
+		end if
+		-- Skip blank lines
+		if cleanLine is not "" then
+			set end of trackNames to cleanLine
+		end if
+	end repeat
+	
+	if (count of trackNames) is 0 then
+		display dialog "No track names found in the file." buttons {"OK"} default button "OK"
+		return
+	end if
+	
+	set trackCount to count of trackNames
+	
+	-- Confirm
+	display dialog "Create " & trackCount & " mono audio track(s) in Pro Tools?" buttons {"Cancel", "Create Tracks"} default button "Create Tracks"
+	
+	-- Bring Pro Tools to front
+	tell application "Pro Tools" to activate
+	delay 1
+	
+	repeat with trackName in trackNames
+		tell application "System Events"
+			tell process "Pro Tools"
+				
+				-- Open New Tracks dialog
+				click menu item "New..." of menu "Track" of menu bar 1
+				delay 0.8
+				
+				-- Count = 1
+				click text field "Number of new tracks" of window "New Tracks"
+				keystroke "a" using command down
+				keystroke "1"
+				delay 0.2
+				
+				-- Format: Mono (index 0, no arrows needed)
+				click (first pop up button of window "New Tracks" whose description is "Track format")
+				delay 0.4
+				key code 115
+				keystroke return
+				delay 0.3
+				
+				-- Type: Audio Track (index 2, two down arrows)
+				click (first pop up button of window "New Tracks" whose description is "Track type")
+				delay 0.4
+				key code 115
+				key code 125
+				key code 125
+				keystroke return
+				delay 0.3
+				
+				-- Timebase: Samples (index 0, no arrows needed)
+				click (first pop up button of window "New Tracks" whose description is "Track Timebase")
+				delay 0.4
+				key code 115
+				keystroke return
+				delay 0.3
+				
+				-- Name LAST so Pro Tools reset can't overwrite it
+				click text field "Track Name" of window "New Tracks"
+				keystroke "a" using command down
+				keystroke (trackName as string)
+				delay 0.2
+				
+				-- Create
+				click button "Create" of window "New Tracks"
+				delay 0.8
+				
+			end tell
+		end tell
+	end repeat
+	
+	display dialog "Done! " & trackCount & " track(s) created." buttons {"OK"} default button "OK"
+	
+end run
