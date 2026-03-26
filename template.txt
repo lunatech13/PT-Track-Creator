@@ -1,0 +1,56 @@
+Kick In
+Kick Out
+Snare
+Snare Bottom
+Tom 1
+Tom 2
+Tom 3
+Hat
+OH/SL
+OH/SR
+Drum TB
+Drum Open 1
+Drum Open 2
+Bass DI
+Bsss Mic
+Guitar 1
+Guitar 2
+Guitar 3
+Guitar 4
+Keys 1L
+Keys 1R
+Keys 2L
+Keys 2R
+Keys 3L
+Keys 3R
+Keys 4L
+Keys 4R
+SR Open 1
+SR Open 2
+SL Open 1
+SL Open 2
+Open 1
+Open 2
+Open 3
+Open 4
+Open 5
+Open 6
+Open 7
+Open 8
+Open 9
+Open 10
+Open 11
+Open 12
+DStg Open1
+DStg Open2
+DStg Open3
+DStg Open4
+DStg Open5
+Vox 1
+Vox 2
+Vox 3
+Vox 4
+Vox 5
+Vox 6
+Vox 7
+Vox 8
